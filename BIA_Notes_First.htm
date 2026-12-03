@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Security — Complete Study Notes</title>
+<style>
+  :root{
+    --ink:#12181f; --muted:#5b6b7c; --line:#d7dee6; --bg:#f6f8fa;
+    --card:#ffffff; --accent:#0b5d8a; --accent2:#0a7d5a; --warn:#a4441a;
+    --code:#eef2f6;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  header{
+    background:linear-gradient(135deg,#0b2d45,#0b5d8a); color:#fff;
+    padding:34px 22px 28px;
+  }
+  header h1{margin:0 0 8px; font-size:1.75rem; letter-spacing:-.3px}
+  header p{margin:0; opacity:.85; font-size:.95rem}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px 80px}
+  nav{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:16px 20px; margin:22px 0 30px;
+  }
+  nav h2{font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:0 0 10px}
+  nav ol{margin:0; padding-left:20px; columns:2; column-gap:32px}
+  nav li{margin:5px 0; break-inside:avoid}
+  nav a{color:var(--accent); text-decoration:none; font-size:.92rem}
+  nav a:hover{text-decoration:underline}
+  section{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:6px 24px 20px; margin:0 0 22px;
+  }
+  section > h2{
+    font-size:1.28rem; margin:18px 0 4px; padding-bottom:10px;
+    border-bottom:2px solid var(--accent);
+  }
+  h3{font-size:1.02rem; margin:22px 0 6px; color:var(--accent)}
+  h4{font-size:.95rem; margin:16px 0 4px; color:var(--ink)}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0; padding-left:22px}
+  li{margin:4px 0}
+  code{
+    background:var(--code); padding:1px 5px; border-radius:4px;
+    font:.87em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  pre{
+    background:#0f1b26; color:#dfe9f2; padding:14px 16px; border-radius:8px;
+    overflow-x:auto; font:.85rem/1.5 ui-monospace,Menlo,Consolas,monospace;
+  }
+  pre code{background:none; color:inherit; padding:0}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:.9rem}
+  th,td{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top}
+  th{background:#eef3f7; font-weight:600}
+  tbody tr:nth-child(even){background:#fafcfd}
+  .note,.warn,.hook,.viva{
+    border-left:4px solid var(--accent2); background:#f0f8f5;
+    padding:10px 14px; border-radius:0 6px 6px 0; margin:14px 0; font-size:.94rem;
+  }
+  .warn{border-left-color:var(--warn); background:#fdf3ee}
+  .hook{border-left-color:#8a6d0b; background:#fdfaef}
+  .viva{border-left-color:var(--accent); background:#eff6fa}
+  .note strong,.warn strong,.hook strong,.viva strong{display:block; margin-bottom:2px}
+  details{
+    border:1px solid var(--line); border-radius:8px; padding:10px 14px;
+    margin:10px 0; background:#fbfcfd;
+  }
+  summary{cursor:pointer; font-weight:600; color:var(--accent)}
+  details[open] summary{margin-bottom:8px}
+  .tag{
+    display:inline-block; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase;
+    background:#e7eef4; color:var(--accent); padding:2px 7px; border-radius:20px;
+    margin-left:8px; vertical-align:middle; font-weight:600;
+  }
+  .grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .mini{border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:#fbfcfd}
+  .mini h4{margin-top:0}
+  footer{text-align:center; color:var(--muted); font-size:.85rem; padding:26px 20px 60px}
+  .top{position:fixed; right:18px; bottom:18px; background:var(--accent); color:#fff;
+       text-decoration:none; padding:10px 14px; border-radius:8px; font-size:.85rem;
+       box-shadow:0 3px 10px rgba(0,0,0,.2)}
+  @media print{
+    nav,.top{display:none}
+    body{background:#fff; font-size:11.5pt}
+    section{break-inside:avoid; border:none; padding:0; margin-bottom:18px}
+    details{border:none} details > summary{display:none}
+    details:not([open]) > *{display:block}
+  }
+  @media (max-width:620px){ nav ol{columns:1} header h1{font-size:1.4rem} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Network Security — Complete Study Notes</h1>
+  <p>Modules 01–15 · Linux · Windows · Networking · Recon · Exploitation · Auditing</p>
+</header>
+
+<div class="wrap">
+
+<nav>
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#m01">InfoSec &amp; Hacking Foundations</a></li>
+    <li><a href="#m02">Internet, Protocols &amp; OSI/TCP-IP</a></li>
+    <li><a href="#m03">ICMP, IPv4/v6, Subnets, Addressing</a></li>
+    <li><a href="#m04">Subnetting, Routing, VLAN, NAT, VPN, TLS</a></li>
+    <li><a href="#m05">Firewalls, IDS/IPS, Packet Analysis</a></li>
+    <li><a href="#m06">Windows Fundamentals &amp; AD</a></li>
+    <li><a href="#m07">Cloud Computing &amp; Authentication</a></li>
+    <li><a href="#m08">Linux Fundamentals</a></li>
+    <li><a href="#m09">Kali Linux &amp; Tooling</a></li>
+    <li><a href="#m10">Recon, DNS, Dorking, Social Engineering</a></li>
+    <li><a href="#m11">Packet Crafting &amp; Capture Tools</a></li>
+    <li><a href="#m12">Discovery, Auditing &amp; Nmap</a></li>
+    <li><a href="#m13">Ports, IPSec, IKE Scan, Netcat</a></li>
+    <li><a href="#m14">Password Attacks &amp; Nessus</a></li>
+    <li><a href="#m15">Buffer Overflow &amp; Metasploit</a></li>
+    <li><a href="#cheat">Rapid Recall Cheat Sheet</a></li>
+    <li><a href="#viva">Teacher Question Bank</a></li>
+  </ol>
+</nav>
+
+<!-- ============ 01 ============ -->
+<section id="m01">
+<h2>01 · Introduction to Information Security &amp; Hacking</h2>
+
+<h3>Cyber Security — definition</h3>
+<p>Cyber security is the practice of protecting networks, devices and data from unauthorised access or criminal use, and ensuring <strong>confidentiality, integrity and availability</strong> of information. It is a set of techniques used to protect the integrity of networks, programs and data from attack, damage or unauthorised access.</p>
+<p>It prevents cyber attacks, data breaches and identity theft, and supports risk management.</p>
+
+<h4>The three things security tries to control</h4>
+<ul>
+  <li>Unauthorised <strong>access</strong></li>
+  <li>Unauthorised <strong>deletion</strong></li>
+  <li>Unauthorised <strong>modification</strong></li>
+</ul>
+
+<h4>Three core fundamental concepts</h4>
+<div class="grid">
+  <div class="mini"><h4>Vulnerability</h4><p>A weakness or flaw that can be exploited.</p></div>
+  <div class="mini"><h4>Threat</h4><p>Something capable of exploiting a vulnerability.</p></div>
+  <div class="mini"><h4>Risk</h4><p>Likelihood × impact of a threat exploiting a vulnerability.</p></div>
+</div>
+
+<h3>Ethical hacking</h3>
+<p>Ethical hacking means scanning for vulnerabilities and potential threats on a computer or network, finding the weak points, and reporting them to the organisation. It duplicates the strategies and actions of malicious attackers so vulnerabilities can be fixed before they are exploited.</p>
+
+<h4>Phases of ethical hacking (5)</h4>
+<ol>
+  <li><strong>Reconnaissance</strong> — preparatory information gathering about the target.</li>
+  <li><strong>Scanning</strong> — identify a quick way in; look for information.</li>
+  <li><strong>Gaining access</strong> — enter system, applications, network; escalate privileges.</li>
+  <li><strong>Maintaining access</strong> — rootkits, trojans, backdoors; launch further attacks.</li>
+  <li><strong>Covering tracks</strong> — clear cache/cookies, tamper logs, close open ports.</li>
+</ol>
+
+<h3>Hacker types</h3>
+<table>
+  <thead><tr><th>Type</th><th>Behaviour</th></tr></thead>
+  <tbody>
+    <tr><td>White hat</td><td>Ethical; hacks with permission to find and fix weaknesses.</td></tr>
+    <tr><td>Black hat</td><td>Criminal; illegal access with malicious intent.</td></tr>
+    <tr><td>Grey hat</td><td>No permission, no malice; reports flaws, may demand payment.</td></tr>
+    <tr><td>Red hat</td><td>Targets black hats; disrupts or retaliates against them.</td></tr>
+    <tr><td>Blue hat</td><td>White hat employed in-house by an organisation to defend it.</td></tr>
+    <tr><td>Green hat / script kiddie</td><td>Inexperienced; uses existing scripts and malware.</td></tr>
+    <tr><td>Hacktivist</td><td>Hacks for political or social causes; exposes malfeasance.</td></tr>
+  </tbody>
+</table>
+
+<h3>CIA Triad</h3>
+<div class="grid">
+  <div class="mini"><h4>Confidentiality</h4><p>Keeping information private — only authorised parties see it.</p></div>
+  <div class="mini"><h4>Integrity</h4><p>Data is real, accurate and protected from unauthorised modification.</p></div>
+  <div class="mini"><h4>Availability</h4><p>Authorised users can access resources in the correct format, when needed.</p></div>
+</div>
+<div class="hook"><strong>Memory hook</strong>CIA = <em>Can't Inspect Anything</em> without all three. Break any one and you have a breach: leak (C), tamper (I), outage (A).</div>
+
+<h3>CVE — Common Vulnerabilities and Exposures</h3>
+<p>CVE is a standardised, unique identifier assigned to a specific publicly disclosed vulnerability or exposure in software/hardware. It lets vendors, researchers and regulators track, catalogue, prioritise and remediate the same issue consistently across platforms.</p>
+
+<h4>Vulnerability categories</h4>
+<ul>
+  <li><strong>Human error</strong> — coding mistakes: buffer overflows, null-pointer dereference, race conditions.</li>
+  <li><strong>Design flaws</strong> — missing authentication, authorisation or encryption by architecture.</li>
+  <li><strong>Configuration issues</strong> — open ports, weak crypto settings, default passwords.</li>
+  <li><strong>Third-party components</strong> — vulnerable libraries, plugins, frameworks.</li>
+  <li><strong>Unpatched / unsupported software</strong> — known flaws left unfixed.</li>
+  <li><strong>Zero-day</strong> — unknown to the vendor; no patch exists yet.</li>
+</ul>
+
+<h3>CVSS — Common Vulnerability Scoring System</h3>
+<p>A free, open industry standard for rating the severity of vulnerabilities so responders can prioritise. Scores run <strong>0–10</strong> (10 = most severe) and are derived from exploitability and impact metrics. Base score plus temporal and environmental scores (mitigation availability, prevalence in the organisation).</p>
+<table>
+  <thead><tr><th>Score</th><th>Severity</th></tr></thead>
+  <tbody>
+    <tr><td>0.0</td><td>None</td></tr>
+    <tr><td>0.1–3.9</td><td>Low</td></tr>
+    <tr><td>4.0–6.9</td><td>Medium</td></tr>
+    <tr><td>7.0–8.9</td><td>High</td></tr>
+    <tr><td>9.0–10.0</td><td>Critical</td></tr>
+  </tbody>
+</table>
+
+<h3>Security testing — goals &amp; types</h3>
+<p>Security testing checks whether software is vulnerable to attack and how it behaves under malicious or unexpected input. It proves systems are safe and reliable and reject unauthorised input.</p>
+<h4>Main goals</h4>
+<ol>
+  <li>Identify assets.</li>
+  <li>Identify threats and vulnerabilities.</li>
+  <li>Identify risk (severity × likelihood × impact).</li>
+  <li>Perform remediation and verify the fix.</li>
+</ol>
+<h4>Types</h4>
+<ul>
+  <li>Penetration testing — simulated real attack under safe conditions.</li>
+  <li>Application security testing — find and eliminate app vulnerabilities.</li>
+  <li>Web application security testing — is the web app vulnerable?</li>
+  <li>Vulnerability management — continuous identify/assess/report/remediate.</li>
+  <li>Configuration scanning — find misconfigurations against a baseline.</li>
+  <li>Security audits — structured review against a defined standard.</li>
+  <li>Security posture assessment — scans + ethical hacking + risk assessment combined.</li>
+</ul>
+<h4>Approaches</h4>
+<ul>
+  <li><strong>Black box</strong> — outside only, no internal knowledge.</li>
+  <li><strong>White box</strong> — full source code and internal knowledge.</li>
+  <li><strong>Grey box</strong> — hybrid, partial knowledge.</li>
+</ul>
+
+<h3>Networks — basics</h3>
+<p>A network is two or more computers/devices connected together, usually by cable or wirelessly, to share hardware, software and data. Without networking you cannot email, message or browse.</p>
+<h4>Topologies</h4>
+<p>Topology is the structure of how components interconnect; it is either <strong>physical</strong> or <strong>logical</strong>.</p>
+<table>
+  <thead><tr><th>Topology</th><th>Description</th><th>Failure behaviour</th></tr></thead>
+  <tbody>
+    <tr><td>Bus</td><td>One shared cable for all devices.</td><td>Line failure kills the whole network.</td></tr>
+    <tr><td>Mesh</td><td>Point-to-point links between hosts.</td><td>Highly resilient, many paths.</td></tr>
+    <tr><td>Star</td><td>Central hub device (Ethernet).</td><td>Hub failure kills the network.</td></tr>
+    <tr><td>Ring</td><td>Each host connects to two others.</td><td>One failure collapses the ring.</td></tr>
+    <tr><td>Broadcast (logical)</td><td>Any host may send to all hosts.</td><td>No ordering or restriction.</td></tr>
+    <tr><td>Token passing (logical)</td><td>Only the holder of the token transmits.</td><td>Orderly, no collisions.</td></tr>
+  </tbody>
+</table>
+
+<h4>Network categories by size</h4>
+<ul>
+  <li><strong>LAN</strong> — limited area (school, office, home). Wired (twisted pair/coax) or wireless (radio, light).</li>
+  <li><strong>MAN</strong> — whole town or city; larger than LAN, smaller than WAN.</li>
+  <li><strong>WAN</strong> — country or continent scale.</li>
+</ul>
+
+<h4>Architecture</h4>
+<ul>
+  <li><strong>Peer-to-peer</strong> — all computers equal in privilege and responsibility; no dedicated server; suitable up to about 10 machines; fails if the sharing host goes down.</li>
+  <li><strong>Client/server</strong> — central server holds resources and performs security and management; clients communicate through it.</li>
+</ul>
+<div class="viva"><strong>If asked "define cyber security in one line"</strong>Protecting confidentiality, integrity and availability of networks, devices and data against unauthorised access, deletion and modification.</div>
+</section>
+
+<!-- ============ 02 ============ -->
+<section id="m02">
+<h2>02 · Internet, Protocols, OSI &amp; TCP/IP <span class="tag">Foundations</span></h2>
+
+<h3>How the Internet works</h3>
+<p>The Internet is the technical infrastructure that makes the Web possible. Devices connect by wire, cable, radio and other media; all data becomes bits (pulses of light or electricity) interpreted by the receiver. Two components uphold it:</p>
+<ul>
+  <li><strong>Packets</strong> — data is chunked into segments, translated to bits, routed to the destination through network devices, then reassembled at the receiver.</li>
+  <li><strong>Protocols</strong> — agreed rules for how that happens.</li>
+</ul>
+<p>IP is the protocol for routing and addressing packets so they reach the right destination; IP information on each packet tells routers where to send it.</p>
+
+<h3>Protocol families</h3>
+<table>
+  <thead><tr><th>Protocol</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>TCP/IP</td><td>Standard rule set so different computers can communicate; IP gives each host a unique address.</td></tr>
+    <tr><td>SMTP</td><td>Outgoing email; reads the mail header for the recipient and queues the message.</td></tr>
+    <tr><td>FTP</td><td>File transfer, client-server model.</td></tr>
+    <tr><td>HTTP</td><td>Transfers hypertext over the Web; defines formatting and transmission of web content.</td></tr>
+    <tr><td>HTTPS</td><td>HTTP secured with SSL/TLS for encryption and authentication.</td></tr>
+    <tr><td>SCTP</td><td>Connection-oriented, multi-stream transport with reliable in-sequence delivery.</td></tr>
+  </tbody>
+</table>
+
+<h3>Deep web vs dark web</h3>
+<ul>
+  <li><strong>Deep web</strong> — content not indexed by standard search engines: unindexed pages, paywalled sites, private databases, and the dark web. Gives access to far more information and increases privacy.</li>
+  <li><strong>Dark web</strong> — a tiny fraction (about 0.01%) of the deep web; overlay networks (darknets) needing specific software, configuration or authorisation. Accessed via Tor; <code>.onion</code> domains; allows anonymous communication without revealing location.</li>
+</ul>
+<p>Criticism: the deep web undermines openness and equality of the Internet; the dark web lets the knowledgeable commit crimes and attack surface-web users.</p>
+
+<h3>Web standards</h3>
+<ul>
+  <li><strong>HTTP</strong> — application-layer protocol for transferring information between networked devices; client request, server response.</li>
+  <li><strong>HTML</strong> — markup language defining web page structure.</li>
+  <li><strong>URL</strong> — Uniform Resource Locator, the address of a unique resource.</li>
+</ul>
+
+<h3>Regional Internet Registries (RIRs)</h3>
+<p>RIRs allocate and manage IP addresses (v4/v6) and ASNs per region, maintain WHOIS/RDDS ownership databases, and develop policy through open community process, coordinated by the NRO.</p>
+<table>
+  <thead><tr><th>RIR</th><th>Region</th></tr></thead>
+  <tbody>
+    <tr><td>ARIN</td><td>US, Canada, Caribbean, North Atlantic</td></tr>
+    <tr><td>RIPE NCC</td><td>Europe, Middle East, Central Asia</td></tr>
+    <tr><td>APNIC</td><td>Asia-Pacific, Oceania</td></tr>
+    <tr><td>LACNIC</td><td>Latin America, Caribbean</td></tr>
+    <tr><td>AFRINIC</td><td>Africa</td></tr>
+  </tbody>
+</table>
+<p>Key terms: <strong>ASN</strong> (identifies a network), <strong>WHOIS/RDDS</strong> (ownership lookup), <strong>ISP</strong> (main RIR customer), <strong>IANA</strong> (delegates blocks to RIRs).</p>
+<div class="hook"><strong>Hierarchy to recall</strong>IANA → RIRs → ISPs/LIRs → end users. Allocation is by demonstrated need, not purchase; with IPv4 exhaustion, transfers between holders are common.</div>
+
+<h3>Packet switching &amp; governance</h3>
+<p>The Internet is a network of networks using <strong>packet switching</strong>: data is split into packets that travel independently and are reassembled at the destination. No single owner; governed collaboratively by ICANN, IETF and the RIRs.</p>
+
+<h3>TCP/IP model (4 layers)</h3>
+<table>
+  <thead><tr><th>Layer</th><th>Function</th><th>Examples</th></tr></thead>
+  <tbody>
+    <tr><td>Application</td><td>User interaction</td><td>HTTP/HTTPS, SMTP, FTP — maps to OSI 5–7</td></tr>
+    <tr><td>Transport</td><td>Reliable or fast delivery; port numbers</td><td>TCP, UDP</td></tr>
+    <tr><td>Internet</td><td>Logical addressing and routing</td><td>IPv4/IPv6, routing; routers live here</td></tr>
+    <tr><td>Network access (link)</td><td>Physical transmission, local delivery</td><td>Ethernet, Wi-Fi, fibre, MAC addresses</td></tr>
+  </tbody>
+</table>
+
+<h3>Request path, step by step</h3>
+<ol>
+  <li>DNS lookup resolves the domain to an IP.</li>
+  <li>TCP three-way handshake (SYN, SYN-ACK, ACK).</li>
+  <li>Browser sends the HTTP request.</li>
+  <li>Routers forward packets using IP addresses.</li>
+  <li>Server processes and returns data.</li>
+  <li>Client reassembles packets in order.</li>
+  <li>Browser renders the page.</li>
+</ol>
+
+<h3>Devices and terms</h3>
+<ul>
+  <li><strong>Router</strong> — connects different networks, routes by IP.</li>
+  <li><strong>Switch</strong> — connects devices in the same LAN.</li>
+  <li><strong>ISP</strong> — gateway to the wider Internet.</li>
+  <li><strong>Bandwidth</strong> — maximum transfer rate.</li>
+  <li><strong>Latency</strong> — travel time from source to destination.</li>
+</ul>
+
+<h3>OSI model (7 layers)</h3>
+<p>A conceptual framework describing networking functions; each layer works independently. Used for troubleshooting and teaching — the TCP/IP model is what actually runs the Internet.</p>
+<ol>
+  <li>Physical</li>
+  <li>Data link</li>
+  <li>Network</li>
+  <li>Transport</li>
+  <li>Session</li>
+  <li>Presentation</li>
+  <li>Application</li>
+</ol>
+<div class="hook"><strong>Mnemonic</strong>Please Do Not Throw Sausage Pizza Away (Physical → Application).</div>
+
+<h3>IP header structure</h3>
+<p>An IP header is meta-information at the start of a packet: version, length, source, destination and more. The IPv4 header has a fixed mandatory part of 13 fields and drives addressing and delivery. (Learn the field names from the diagram in your deck; the exam-relevant point is that the header carries everything routers need to deliver the datagram.)</p>
+
+<h3>TCP vs UDP</h3>
+<table>
+  <thead><tr><th>Feature</th><th>TCP</th><th>UDP</th></tr></thead>
+  <tbody>
+    <tr><td>Type</td><td>Connection-oriented</td><td>Datagram-oriented</td></tr>
+    <tr><td>Reliability</td><td>Guaranteed delivery</td><td>No guarantee</td></tr>
+    <tr><td>Sequencing</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Speed</td><td>Slower</td><td>Faster (streaming, RTSP)</td></tr>
+    <tr><td>Header</td><td>20–80 bytes</td><td>Fixed 8 bytes</td></tr>
+    <tr><td>Congestion control</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Error handling</td><td>Check + recovery</td><td>Basic check, no recovery</td></tr>
+    <tr><td>Weight</td><td>Heavy; 3 packets to set up</td><td>Lightweight</td></tr>
+  </tbody>
+</table>
+
+<h3>SCTP</h3>
+<p>Transport-layer protocol combining TCP reliability with UDP message boundaries, plus availability and security features. Used in telecom signalling (SS7/SIGTRAN), WebRTC data channels, financial trading and high-availability systems.</p>
+<ul>
+  <li><strong>Multi-homing</strong> — multiple IPs per endpoint; survives link failure.</li>
+  <li><strong>Multi-streaming</strong> — independent streams; no head-of-line blocking.</li>
+  <li><strong>Message-oriented</strong> — preserves message boundaries.</li>
+  <li><strong>SYN-flood resistant</strong> — 4-way cookie handshake.</li>
+</ul>
+<p>Handshake: INIT → INIT-ACK (cookie) → COOKIE-ECHO → COOKIE-ACK.</p>
+<div class="viva"><strong>One-line answer</strong>SCTP is a reliable, message-oriented transport with multi-homing and multi-streaming, designed where uptime and message integrity are non-negotiable.</div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section id="m03">
+<h2>03 · ICMP, IPv4/v6, Subnets &amp; Addressing</h2>
+
+<h3>ICMP</h3>
+<p>Internet Control Message Protocol: network-layer (Layer 3) protocol used by routers, switches and firewalls to report errors and status. It does not carry user data. Protocol number <strong>1</strong> for IPv4, <strong>58</strong> for IPv6. Every message has a <strong>Type</strong> and a <strong>Code</strong>. ICMP is encapsulated inside IP packets.</p>
+
+<h3>Ping</h3>
+<p>ICMP Echo Request / Echo Reply. Admins use it for troubleshooting, checking connectivity, delay and packet loss. Running ping sends a series of packets and reports the percentage lost.</p>
+<pre><code>ping -n 5 -l 1024 8.8.8.8</code></pre>
+<p><code>-n</code> sets request count, <code>-l</code> sets packet size. Defaults are 4 packets of 32 bytes. Loss percentage tells you about the path.</p>
+
+<h3>Traceroute</h3>
+<p>Traces the hop-by-hop path to a destination so admins can localise connectivity problems. Windows: <code>tracert</code>; Linux/Mac: <code>traceroute</code>. Ping tells you <em>if</em> there is a problem; traceroute tells you <em>where</em>. Stop with Ctrl+C.</p>
+
+<h3>ICMP Redirect (Type 5)</h3>
+<p>A router tells a host a better next hop exists on the same subnet. Host's table says Router 1; the best path is Router 2; Router 1 forwards the packet and sends a Redirect carrying the better gateway address plus the original IP header and data. The host updates its route for that flow.</p>
+<div class="warn"><strong>Risk</strong>Forged Redirects let an attacker become a man-in-the-middle.</div>
+
+<h3>IP fragmentation &amp; reassembly</h3>
+<p>Fragmentation splits an IPv4 packet larger than the link MTU (1500 bytes on standard Ethernet) into fragments each ≤ MTU. Reassembly happens at the destination, ordering fragments by the identification field. Fragmentation occurs at routers/senders; reassembly at the destination only.</p>
+<ul>
+  <li>Fragments sharing an identification field are grouped.</li>
+  <li>Risks: packet loss, reassembly overhead, fragmentation attacks (tiny-fragment/overlap evasion).</li>
+</ul>
+
+<h3>IPv4 fundamentals</h3>
+<p>32-bit address, dotted decimal, about 4.3 billion addresses, RFC 791 (1981), connectionless best-effort, network layer. Structure = network portion + host portion, split by the subnet mask.</p>
+
+<h3>IP address classes</h3>
+<table>
+  <thead><tr><th>Class</th><th>First octet</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td>A</td><td>1–127</td><td>Very large networks; 126 networks</td></tr>
+    <tr><td>B</td><td>128–191</td><td>Medium/large; 16,384 networks</td></tr>
+    <tr><td>C</td><td>192–223</td><td>Small LANs; ~2 million networks</td></tr>
+    <tr><td>D</td><td>224–239</td><td>Multicast (audio/video streaming, market data)</td></tr>
+    <tr><td>E</td><td>240–255</td><td>Research only</td></tr>
+  </tbody>
+</table>
+
+<h3>Subnets &amp; subnet masks</h3>
+<p>A subnet is a logical subdivision of an IP network, used to cut traffic, reduce unnecessary routing, improve speed and allocate addresses efficiently. A subnet mask is an internal-only value routers use to decide which part of an address is network and which is host.</p>
+<p>Example: 192.0.2.15 with mask 255.255.255.0 → network 192.0.2.0/24, host 15.</p>
+
+<h3>Private IP addresses (RFC 1918)</h3>
+<table>
+  <thead><tr><th>Class</th><th>CIDR</th><th>Range</th><th>Usable hosts</th><th>Typical use</th></tr></thead>
+  <tbody>
+    <tr><td>A</td><td>10.0.0.0/8</td><td>10.0.0.1–10.255.255.254</td><td>~16.7 million</td><td>Large enterprises, ISPs</td></tr>
+    <tr><td>B</td><td>172.16.0.0/12</td><td>172.16.0.1–172.31.255.254</td><td>~1 million</td><td>Medium enterprises</td></tr>
+    <tr><td>C</td><td>192.168.0.0/16</td><td>192.168.0.1–192.168.255.254</td><td>~65,000</td><td>Home, small office</td></tr>
+  </tbody>
+</table>
+<p>Characteristics: not routable on the Internet, reusable worldwide, require NAT to reach the Internet, internal only. Reasons to use them: IPv4 conservation, implicit security through invisibility, renumbering flexibility.</p>
+<p>NAT flow: host sends from a private address → gateway swaps the source for its public IP and tracks the port → the reply is translated back.</p>
+<table>
+  <thead><tr><th>Feature</th><th>Private</th><th>Public</th></tr></thead>
+  <tbody>
+    <tr><td>Routability</td><td>Internal only</td><td>Global</td></tr>
+    <tr><td>Uniqueness</td><td>Local only</td><td>Globally unique</td></tr>
+    <tr><td>Assignment</td><td>Manual/DHCP</td><td>ISP/RIR</td></tr>
+    <tr><td>Security</td><td>Hidden behind NAT</td><td>Exposed, needs firewall</td></tr>
+    <tr><td>Cost</td><td>Free</td><td>Paid</td></tr>
+  </tbody>
+</table>
+
+<h3>IPv6</h3>
+<p>128-bit space, about 3.4 × 10<sup>38</sup> addresses, removes NAT and simplifies headers. Written in eight hexadecimal groups separated by colons; leading zeros droppable; one run of zero groups replaced by <code>::</code> once per address.</p>
+<h4>Address types</h4>
+<table>
+  <thead><tr><th>Type</th><th>Prefix</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Global unicast</td><td>2000::/3</td><td>Publicly routable</td></tr>
+    <tr><td>Unique local</td><td>fc00::/7</td><td>Private (RFC 1918 equivalent)</td></tr>
+    <tr><td>Link-local</td><td>fe80::/10</td><td>Single segment, auto-configured, not routable</td></tr>
+    <tr><td>Loopback</td><td>::1</td><td>Local stack test</td></tr>
+  </tbody>
+</table>
+
+<h3>Addressing modes</h3>
+<table>
+  <thead><tr><th>Mode</th><th>Delivery</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Unicast</td><td>One-to-one</td><td>Default for web, email, SSH; longest-prefix-match forwarding</td></tr>
+    <tr><td>Broadcast (v4)</td><td>One-to-all on link</td><td>DHCP, ARP; not forwarded by routers; smurf amplification risk</td></tr>
+    <tr><td>Multicast</td><td>One-to-group</td><td>IGMP/MLD membership, PIM routing; IPTV, OS updates</td></tr>
+    <tr><td>Anycast</td><td>Nearest of many</td><td>Same IP in many places; root DNS, NTP pools, CDNs; automatic failover, no session continuity</td></tr>
+  </tbody>
+</table>
+<p>IPv6 dropped broadcast; multicast (<code>ff00::/8</code>) replaces it. IPv4 multicast lives in 224.0.0.0/4.</p>
+
+<h3>IPv4 vs IPv6</h3>
+<p>IPv6 solves address depletion, improves efficiency and reliability, and supports multicast for bandwidth-heavy streams. Both will coexist, so devices must handle both.</p>
+<div class="viva"><strong>One-line answer</strong>IPv4 is 32-bit and exhausted; IPv6 is 128-bit, removes NAT, adds link-local and multicast-by-design, and needs dual-stack coexistence.</div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section id="m04">
+<h2>04 · Subnetting, Routing, VLAN, NAT, VPN, TLS</h2>
+
+<h3>IPv6 subnetting — the /64 rule</h3>
+<p>IPv6 subnetting is simpler than IPv4: fixed-size boundaries. Every LAN segment gets a <strong>/64</strong>. First 64 bits = network prefix, last 64 = interface ID. The fixed size is required for SLAAC and privacy extensions. One /64 holds 2<sup>64</sup> addresses.</p>
+<p>Address breakdown of <code>2001:db8:abcd:0012::/64</code>:</p>
+<ul>
+  <li>Bits 0–47: global routing prefix (ISP)</li>
+  <li>Bits 48–63: subnet ID (you)</li>
+  <li>Bits 64–127: interface ID</li>
+</ul>
+<p>From a /48 you get 16 subnet bits. Subnets = 2<sup>n</sup>: 4 bits (/52) = 16; 8 bits (/56) = 256; 12 bits (/60) = 4,096; 16 bits (/64) = 65,536.</p>
+<p>You create subnets by incrementing the fourth hex group: 2001:db8:1:0000::/64, :0001::/64, :0002::/64, :000a::/64 (10), :00ff::/64 (255), :0100::/64 (256).</p>
+<h4>Mistakes to avoid</h4>
+<ul>
+  <li>Random /64 assignment — instead map VLAN ID to the subnet hex value (VLAN 100 → :0064::/64).</li>
+  <li>Subnetting a /64 further for hosts — don't; ND and SLAAC expect /64.</li>
+  <li>/128 on loopbacks everywhere — often unnecessary.</li>
+</ul>
+<p><strong>Link-local (fe80::)</strong> is auto-generated, local-link only, used for NDP and routing hellos; use it for next hops because it is stable. <strong>ULA (fc00::/7, usually fd00::/8)</strong> is private addressing — use for internal-only networks or backup, but don't replace global addressing wholesale.</p>
+
+<h3>Supernetting</h3>
+<p>Combining contiguous smaller networks into one larger block (route aggregation / CIDR), the reverse of subnetting; shrinks routing tables.</p>
+<p>Without: 192.168.0.0/24, .1.0/24, .2.0/24, .3.0/24. With: 192.168.0.0/22.</p>
+<h4>Two conditions</h4>
+<ol>
+  <li>Contiguous blocks with no gaps.</li>
+  <li>The start address must align to the new prefix boundary (valid /22 starts at multiples of 4 in the third octet).</li>
+</ol>
+<h4>Calculation</h4>
+<p>Convert the differing octet to binary, count common leftmost bits, add to the fixed bits, done. Summarising 172.16.4.0–172.16.7.0/24: 16 common bits + 6 common bits = /22 → 172.16.4.0/22, covering exactly those 1024 addresses.</p>
+<table>
+  <thead><tr><th>/24 networks</th><th>Supernet</th></tr></thead>
+  <tbody>
+    <tr><td>2</td><td>/23</td></tr><tr><td>4</td><td>/22</td></tr><tr><td>8</td><td>/21</td></tr>
+    <tr><td>16</td><td>/20</td></tr><tr><td>32</td><td>/19</td></tr><tr><td>64</td><td>/18</td></tr>
+    <tr><td>128</td><td>/17</td></tr><tr><td>256</td><td>/16</td></tr>
+  </tbody>
+</table>
+<p>Risks: over-summarisation (black holes), lost specificity, misalignment errors.</p>
+
+<h3>Routing</h3>
+<p>Routing selects a path for traffic between networks. Router components: routing table, forwarding table (FIB), CPU and memory.</p>
+<h4>Static vs dynamic</h4>
+<table>
+  <thead><tr><th></th><th>Static</th><th>Dynamic</th></tr></thead>
+  <tbody>
+    <tr><td>Config</td><td>Manual</td><td>Protocols exchange routes</td></tr>
+    <tr><td>Pros</td><td>Simple, no overhead, secure</td><td>Scalable, auto path selection, failover</td></tr>
+    <tr><td>Cons</td><td>Doesn't scale, no failover</td><td>CPU/RAM cost, complexity, security risk</td></tr>
+    <tr><td>Use</td><td>Small/stub networks, default routes</td><td>Large, complex, changing networks</td></tr>
+  </tbody>
+</table>
+<h4>Metrics</h4>
+<p>Hop count (RIP), bandwidth and delay (EIGRP), cost (OSPF), reliability, load, MTU.</p>
+<h4>Administrative distance (lower wins)</h4>
+<table>
+  <thead><tr><th>Source</th><th>AD</th></tr></thead>
+  <tbody>
+    <tr><td>Connected</td><td>0</td></tr><tr><td>Static</td><td>1</td></tr>
+    <tr><td>External BGP</td><td>20</td></tr><tr><td>EIGRP internal</td><td>90</td></tr>
+    <tr><td>OSPF</td><td>110</td></tr><tr><td>RIP</td><td>120</td></tr>
+  </tbody>
+</table>
+<h4>Protocol families</h4>
+<ul>
+  <li><strong>Distance vector</strong> — direction + distance, periodic neighbour updates: RIP (hop count, max 15, every 30 s, slow), EIGRP (bandwidth + delay, partial triggered updates, DUAL, fast).</li>
+  <li><strong>Link state</strong> — full topology map, Dijkstra SPF: OSPF (cost, areas, Area 0 backbone), IS-IS (runs over Layer 2, ISP backbones).</li>
+  <li><strong>Path vector</strong> — BGP, policy attributes, inter-AS, slow convergence by design.</li>
+</ul>
+<h4>Forwarding process</h4>
+<p>Packet arrives → destination extracted → table lookup → longest prefix match → next hop identified → ARP/NDP resolution → new Layer 2 frame → forwarded → TTL decremented (discard at 0).</p>
+<h4>Scenarios</h4>
+<p>Default route 0.0.0.0/0 or ::/0 = gateway of last resort. Floating static = backup route with high AD. Redistribution shares routes between protocols — filter to prevent loops.</p>
+<h4>Troubleshooting</h4>
+<p><code>ping</code> for reachability, <code>show ip route</code> / <code>ip route show</code> for the table, neighbour checks, <code>traceroute</code>, <code>show ip interface brief</code>.</p>
+<h4>Protocol classification &amp; selection</h4>
+<p>IGP inside an AS (OSPF, EIGRP, RIP, IS-IS); EGP between ASes (BGP). Classful (no mask in updates, obsolete) vs classless (VLSM/CIDR). Choose by size, vendor mix, topology, scalability, policy. Best practice: classless only, authenticate updates, passive interfaces on LAN ports, summarise at boundaries, filter routes, test convergence.</p>
+
+<h3>VLAN</h3>
+<p>A logical grouping of devices that behave as one LAN regardless of physical location; segments one switch into several virtual switches.</p>
+<h4>Why</h4>
+<ul>
+  <li>Security — isolates sensitive traffic.</li>
+  <li>Performance — shrinks broadcast domains.</li>
+  <li>Management — group by function, no rewiring.</li>
+  <li>Cost — fewer switches and cables.</li>
+</ul>
+<h4>802.1Q tagging</h4>
+<p>A 4-byte tag is inserted before the EtherType: TPID 0x8100, PRI (3 bits QoS), CFI (1 bit), VID (12 bits, VLANs 1–4094). The VID tells the switch which virtual network the frame belongs to.</p>
+<h4>Access vs trunk ports</h4>
+<table>
+  <thead><tr><th></th><th>Access</th><th>Trunk</th></tr></thead>
+  <tbody>
+    <tr><td>Connects</td><td>End devices</td><td>Switches, routers, firewalls, virtualisation hosts</td></tr>
+    <tr><td>VLANs</td><td>One</td><td>Many</td></tr>
+    <tr><td>Ingress</td><td>Adds internal tag</td><td>Reads existing tag</td></tr>
+    <tr><td>Egress</td><td>Strips tag</td><td>Keeps tag (except native VLAN)</td></tr>
+  </tbody>
+</table>
+<h4>Traffic flow</h4>
+<p>PC sends untagged → switch tags internally with its access VLAN → MAC lookup → forwards out trunk with 802.1Q tag → far switch reads VID and keeps the frame in that VLAN → forwards out access port → strips tag → PC receives untagged frame.</p>
+<h4>Inter-VLAN routing</h4>
+<p>Layer 2 cannot cross VLANs. Options: <strong>router-on-a-stick</strong> (sub-interfaces with dot1q encapsulation, each the VLAN gateway) or a <strong>Layer 3 switch SVI</strong> with <code>ip routing</code> enabled.</p>
+<h4>Faults</h4>
+<p>Native VLAN mismatch leaks untagged traffic and breaks STP. A trunk that never forms because DTP negotiated access. Missing VLAN in the local database drops frames. Voice VLAN misconfiguration drops voice or data.</p>
+
+<h3>VLAN trunking &amp; VTP</h3>
+<p>Trunking carries many VLANs over one link instead of one cable per VLAN.</p>
+<table>
+  <thead><tr><th></th><th>802.1Q</th><th>ISL</th></tr></thead>
+  <tbody>
+    <tr><td>Vendor</td><td>Standard, all vendors</td><td>Cisco proprietary, obsolete</td></tr>
+    <tr><td>Method</td><td>4-byte tag inserted</td><td>Full 30-byte encapsulation</td></tr>
+    <tr><td>Native VLAN</td><td>Supported</td><td>Not supported</td></tr>
+  </tbody>
+</table>
+<p><strong>Native VLAN</strong> is sent untagged; both ends must match; best practice is a dedicated unused ID (e.g. VLAN 99) to stop VLAN hopping.</p>
+<p><strong>DTP</strong> negotiates trunking: dynamic auto (passive), dynamic desirable (active), trunk, access, nonegotiate. auto↔auto = access — the classic failure. Lock ports with <code>switchport mode trunk</code> + <code>switchport nonegotiate</code>.</p>
+<h4>Configuration</h4>
+<pre><code>vlan 10
+ name Sales
+interface fa0/1
+ switchport mode access
+ switchport access vlan 10
+interface gi0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30
+show interfaces trunk
+show vlan brief</code></pre>
+<p><strong>VTP</strong> propagates VLAN database changes over trunks. Server (create/modify/delete), Client (receive only), Transparent (forward, local database isolated). All switches need the same domain name and password; a higher revision number overwrites.</p>
+
+<h3>NAT</h3>
+<p>NAT lets one unique IP represent a whole group of computers. Purpose: conserve public addresses for security and cost. It translates internal private addresses to globally unique ones, hides the internal network behind a single outward address, and lets many hosts share one IP.</p>
+
+<h3>VPN &amp; SSL/TLS VPN</h3>
+<p>A VPN is an encrypted secure connection over the Internet between a device and a network, or between two networks, usable over an untrusted medium.</p>
+<p>SSL VPNs use browser-based protocols to reach a gateway; encrypted, easy to deploy, least-privilege policies. Despite the name, they use TLS.</p>
+<ul>
+  <li><strong>Portal VPN</strong> — works like an HTTPS site with links to resources; one connection at a time; browser-friendly resources only.</li>
+  <li><strong>Tunnel VPN</strong> — secure tunnel to the gateway; multiple simultaneous connections to on-prem and cloud resources.</li>
+</ul>
+
+<h3>SSL vs TLS</h3>
+<ul>
+  <li>SSL — Netscape, 1990s; SSL 1.0 unreleased, 2.0 and 3.0 deprecated (POODLE). Obsolete.</li>
+  <li>TLS — IETF successor; 1.0/1.1 deprecated, 1.2 standard, 1.3 current. "SSL certificate" really means TLS certificate.</li>
+</ul>
+<p>Configure TLS 1.2 or 1.3 only.</p>
+
+<h3>Router security (practical)</h3>
+<p>Protective measures and policies inside the router that protect network and data integrity from unauthorised access, theft and damage; goal is privacy, confidentiality and reliability.</p>
+<h4>Login steps</h4>
+<ol>
+  <li>Connect to the Wi-Fi.</li>
+  <li>Browse to the router IP (e.g. 192.168.1.1).</li>
+  <li>A login page appears.</li>
+  <li>Use default credentials (admin/admin) or the provider's details.</li>
+  <li>Configuration page opens.</li>
+</ol>
+<h4>Hardening steps</h4>
+<ul>
+  <li>Change default admin credentials.</li>
+  <li>Use WPA3 (WPA2 acceptable).</li>
+  <li>Update firmware regularly.</li>
+  <li>Disable remote management.</li>
+  <li>Use a guest network.</li>
+  <li>Enable the firewall.</li>
+  <li>Turn off WPS.</li>
+</ul>
+
+<h3>MAC address filtering</h3>
+<p>Restricts which devices may join by allowing or denying their MAC addresses. Login → Wireless Security → MAC filtering/binding → add MAC and name → set Allow or Deny.</p>
+<div class="warn"><strong>Limitation</strong>MACs can be spoofed, so filtering is a speed bump, not real authentication.</div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section id="m05">
+<h2>05 · Firewalls, IDS/IPS &amp; Packet Analysis</h2>
+
+<h3>Firewalls</h3>
+<p>A firewall monitors and controls inbound and outbound traffic by rule, forming a barrier between a trusted internal network and untrusted externals. It shields hosts from malicious or unnecessary traffic, blocks malware ingress, and can be hardware, software or both. It inspects packets at the gateway against configured rules.</p>
+<table>
+  <thead><tr><th>Type</th><th>Scope</th></tr></thead>
+  <tbody>
+    <tr><td>Host-based</td><td>On each node; controls that host's packets; needed because network firewalls cannot protect inside the trusted network.</td></tr>
+    <tr><td>Network-based</td><td>At network level; filters all traffic in and out using rules on the firewall.</td></tr>
+  </tbody>
+</table>
+<h4>Monitoring</h4>
+<p>Attacks and malware change constantly, so rules must stay current. Rules must be tailored to the actual hardware and software; a new app installed without a matching rule update compromises both productivity and security — cloud or on-prem.</p>
+<h4>Protocol layers</h4>
+<p>Link layer (MAC/error detection), network layer (addressing, routing, control), transport layer (TCP, UDP, ICMP).</p>
+
+<h3>IDS vs IPS</h3>
+<ul>
+  <li><strong>IDS</strong> — detects vulnerability exploits against an application or computer.</li>
+  <li><strong>IPS</strong> — monitors for malicious activity and acts: reports, blocks or drops.</li>
+</ul>
+<p>Both monitor, detect, log, prevent and report to admins, surface policy issues and deter violations; they can stop an attacker during reconnaissance.</p>
+<h4>Detection types</h4>
+<ul>
+  <li><strong>Signature-based</strong> — alerts on known attack signatures.</li>
+  <li><strong>Anomaly-based</strong> — flags malicious/suspicious behaviour patterns; catches new threats that signatures miss.</li>
+</ul>
+<h4>IDS types</h4>
+<ul>
+  <li>NIDS — sensors on the network monitoring all traffic.</li>
+  <li>HIDS — on the device itself.</li>
+  <li>PIDS — in front of a server, protecting browsing users.</li>
+  <li>APIDS — monitors application protocols across servers.</li>
+  <li>Hybrid — several of the above combined.</li>
+</ul>
+<p>Open-source tools: Snort, Zeek, OSSEC, Suricata, Security Onion.</p>
+
+<h3>Packet analysis (sniffing)</h3>
+<p>Intercepting and capturing real-time traffic on Ethernet or Wi-Fi to understand network activity; detects unusual activity, aids troubleshooting of loss and latency.</p>
+<p>Three steps every analyser follows: <strong>Collect</strong> raw data on an interface → <strong>Convert</strong> binary into readable form → <strong>Analyze</strong> protocol details.</p>
+<h4>Wireshark</h4>
+<p>Install all components including Npcap and USBPcap; open, right-click the interface, start capture, stop with the red button. ARP/TCP/UDP traffic is visible.</p>
+<p>Uses: live capture, detailed header analysis and filtering; in pentesting for reconnaissance (ports, devices, services), traffic analysis (unusual payloads), DoS detection and mitigation.</p>
+<div class="hook"><strong>Key contrast</strong>Wireshark is deep and graphical; tcpdump is quick and command-line. Use tcpdump for fast captures, Wireshark for complex analysis.</div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section id="m06">
+<h2>06 · Windows Fundamentals &amp; Active Directory</h2>
+
+<h3>Architecture</h3>
+<p>Multi-layered, from hardware to UI. Two main modes:</p>
+<ul>
+  <li><strong>User mode</strong> — applications, Windows API, UI, subsystems; isolates processes from each other and from critical resources.</li>
+  <li><strong>Kernel mode</strong> — Executive, Kernel, HAL, drivers; unrestricted hardware access. Executive handles processes, I/O, objects, security.</li>
+</ul>
+
+<h3>File system &amp; system files</h3>
+<p>The file system names and organises stored data so pieces can be found. System files live in <code>C:\Windows\System32</code>; deleting it crashes Windows.</p>
+
+<h3>SAM file</h3>
+<p>The Security Account Manager database stores usernames and password hashes (LM or NT hash) at <code>C:\Windows\System32\config</code>. Hash-only storage limits damage if the machine is stolen.</p>
+
+<h3>Memory management</h3>
+<p>Monitors all memory locations, decides allocation per process, tracks release and sharing. View via <code>resmon</code> → Memory tab.</p>
+
+<h3>Password hashing</h3>
+<p>One-way generation of a fixed-length value from input; the original cannot be recovered from the hash. Used to protect stored passwords.</p>
+<ul>
+  <li><strong>LM hash</strong> — old, weak, disabled by default; case-insensitive, 14-character max, split into two 7-character halves hashed separately.</li>
+  <li><strong>NTLM hash</strong> — current; UTF-16-LE encoding then MD4.</li>
+</ul>
+
+<h3>Process vs thread</h3>
+<table>
+  <thead><tr><th>Process</th><th>Thread</th></tr></thead>
+  <tbody>
+    <tr><td>A running program executing instructions in order</td><td>A single sequential flow of tasks inside a process</td></tr>
+    <tr><td>Scheduled by the CPU; can spawn children</td><td>Contained in a process; a process may hold many</td></tr>
+    <tr><td>Slow to terminate; isolated memory</td><td>Fast to terminate; shares memory</td></tr>
+  </tbody>
+</table>
+
+<h3>Registry</h3>
+<p>Central hierarchical database holding configuration for users, applications and hardware: profiles, installed apps, file associations, icons, hardware, ports. Values live in keys, grouped in hives. Open with <code>regedit</code>. SAM hashing key at <code>HKEY_LOCAL_MACHINE\SAM\SAM</code>. Adding/editing/deleting keys solves a problem / alters data / can crash a program respectively. Many changes need a restart.</p>
+
+<h3>CMD</h3>
+<pre><code>driverquery            :: list drivers
+systeminfo             :: system details
+color attr             :: change text colour
+netstat                :: open ports
+ipconfig               :: IP configuration
+netsh wlan show profile:: saved Wi-Fi networks
+ping                   :: reachability test</code></pre>
+
+<h3>Active Directory</h3>
+<p>A database plus services connecting users to the resources they need. Holds user, computer and authorisation data. Its role is to help admins oversee permissions and resource access. Data is organised as objects (users, groups, applications, devices) classified by name and attributes. <strong>AD DS</strong> authenticates users, decides resource access, and provides SSO, certificates, LDAP and rights management.</p>
+
+<h3>LDAP</h3>
+<p>Protocol for accessing and maintaining directory data including authentication; one sign-on for many server files; fast information lookup.</p>
+</section>
+
+<!-- ============ 07 ============ -->
+<section id="m07">
+<h2>07 · Cloud Computing, Cloud Security &amp; Authentication</h2>
+
+<h3>Cloud computing</h3>
+<p>Delivery of computing services — servers, storage, databases, networking, software, analytics, AI — over the Internet instead of local servers or devices.</p>
+<h4>Characteristics</h4>
+<ul>
+  <li>On-demand self-service — provision without provider interaction.</li>
+  <li>Broad network access — any standard device or platform.</li>
+  <li>Resource pooling — multi-tenant, dynamically reassigned.</li>
+  <li>Rapid elasticity — scale out and in with demand.</li>
+  <li>Measured service — metered at an abstraction level.</li>
+</ul>
+<p>Benefits: cost, speed, performance, security, scalability. It enables ML, AI and analytics.</p>
+<h4>Architecture</h4>
+<ul>
+  <li><strong>Frontend</strong> — client side: interfaces and apps used to reach the cloud.</li>
+  <li><strong>Backend</strong> — the provider's cloud: resources, management, security.</li>
+</ul>
+
+<h3>Cloud security</h3>
+<p>Four measures: visibility into cloud data, control over it, access to data and apps, compliance.</p>
+<h4>Four pillars</h4>
+<ol>
+  <li>Visibility and compliance — asset inventory, frameworks, data security, continuous improvement.</li>
+  <li>Compute-based security — protect end systems, managed services, workloads; automated vulnerability management, operational security.</li>
+  <li>Network protections — micro-segmentation of live traffic.</li>
+  <li>Identity and access management — design, configure and administer authentication, authorisation and accounting (AAA) for users and machines.</li>
+</ol>
+<h4>Risks</h4>
+<ul>
+  <li>System misconfigurations — over-broad privileged access, default credentials.</li>
+  <li>Account hacking — credential-only logins without extra verification.</li>
+  <li>Zero-day attacks — exploited before a fix exists.</li>
+  <li>Insider threats — accidental credential leaks, malware introduction, unencrypted sharing.</li>
+  <li>Malware — easy to spread via cloud sharing.</li>
+  <li>Data loss — ransomware/extortion wiping, migration errors.</li>
+</ul>
+
+<h3>NTLM authentication</h3>
+<ol>
+  <li>User gives username, password, domain to the client.</li>
+  <li>Client hashes the password and discards the plaintext.</li>
+  <li>Client sends the username in plain text to the server.</li>
+  <li>Server replies with a 16-byte random challenge.</li>
+  <li>Client returns the challenge encrypted with the password hash.</li>
+  <li>Server sends challenge, response and username to the domain controller.</li>
+  <li>DC encrypts the challenge with the stored password.</li>
+  <li>Match → authenticated.</li>
+</ol>
+
+<h3>Kerberos authentication</h3>
+<ol>
+  <li>User gives username, password, domain to the client.</li>
+  <li>Client builds an authenticator (username, date, time) encrypted with the password.</li>
+  <li>Client sends it to the KDC.</li>
+  <li>KDC looks up the password, decrypts, verifies identity.</li>
+  <li>KDC issues an encrypted ticket/session key.</li>
+  <li>Ticket is stored in the Kerberos tray; usable for typically 8 hours.</li>
+  <li>For another server, the client sends the original ticket plus a request to the KDC.</li>
+  <li>KDC decrypts with its key — no re-authentication needed — and issues an updated ticket encrypted with the target server's key.</li>
+  <li>Client stores it and sends a copy to the server.</li>
+  <li>Server decrypts with its own password; success proves legitimacy; server checks the ACL for permission.</li>
+</ol>
+
+<h3>NTLM vs Kerberos</h3>
+<table>
+  <thead><tr><th>NTLM</th><th>Kerberos</th></tr></thead>
+  <tbody>
+    <tr><td>Three-way handshake</td><td>Ticket-granting service / KDC</td></tr>
+    <tr><td>Password hashing (one-way)</td><td>Encryption (two-way)</td></tr>
+    <tr><td>Outdated, limited advantages</td><td>Modern, preferred</td></tr>
+  </tbody>
+</table>
+
+<h3>Security identifiers (SID)</h3>
+<p>A unique string Windows assigns to each computer, user and group, so objects stay identifiable even after renaming.</p>
+<h4>Types</h4>
+<ul>
+  <li>Well-known SIDs — predefined (Administrators, Everyone).</li>
+  <li>RID — relative identifier appended to the domain/computer SID.</li>
+  <li>SAM SID — root of the domain; unique identifiers generated from it.</li>
+  <li>AD SIDs — domain SID plus a unique object identifier.</li>
+  <li>Virtual account SIDs — service accounts with a separate security context.</li>
+</ul>
+<h4>Reading SIDs</h4>
+<pre><code>wmic useraccount get name,sid</code></pre>
+<p>Or <code>regedit</code> → <code>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList</code> → the <code>S-1-5-21</code> folder → the SID appears in binary on the second-last line.</p>
+</section>
+
+<!-- ============ 08 ============ -->
+<section id="m08">
+<h2>08 · Linux Fundamentals</h2>
+
+<h3>Unix &amp; Linux</h3>
+<p>Unix: multiuser, multitasking OS from 1970s Bell Labs (Thompson, Ritchie and others), simple composable tools, command-line interface. Linux: free OS by Linus Torvalds, 1991, freely modifiable source.</p>
+<p>Unix design philosophy: simple powerful tools combined for complex tasks. Unix reputation: stability, security, scalability.</p>
+<h4>Unix features</h4>
+<ul>
+  <li>Multiuser, multitasking, shell scripting, robust security (permissions, accounts, network), portability.</li>
+</ul>
+<h4>Linux features</h4>
+<ul>
+  <li>Free, open source, flexible, customisable, stable, lightweight, portable, GUI.</li>
+</ul>
+<p>The kernel manages hardware interaction; alone it is not an OS — it is combined with software packages to form distributions.</p>
+
+<h3>Linux architecture</h3>
+<ol>
+  <li>Hardware layer — RAM, HDD, CPU, I/O.</li>
+  <li>Kernel — virtualises hardware resources per process.</li>
+  <li>System libraries — shared pre-written code for app functions.</li>
+  <li>Shell — user interface; interprets commands and forwards requests to the kernel.</li>
+  <li>System utilities — tools to manage and configure the system.</li>
+</ol>
+
+<h3>Directory structure</h3>
+<p>Everything is a file, including directories and devices. Three file types: general (images, video, programs, text), directory, device (<code>/dev/sda1</code>). Hierarchy starts at root <code>/</code>.</p>
+<table>
+  <thead><tr><th>Directory</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td>/bin</td><td>Binaries / executables</td></tr>
+    <tr><td>/etc</td><td>System configuration</td></tr>
+    <tr><td>/home</td><td>User home directories</td></tr>
+    <tr><td>/opt</td><td>Optional / third-party software</td></tr>
+    <tr><td>/tmp</td><td>Temporary, cleared on reboot</td></tr>
+    <tr><td>/usr</td><td>User-related programs</td></tr>
+    <tr><td>/var</td><td>Log files</td></tr>
+  </tbody>
+</table>
+
+<h3>VirtualBox</h3>
+<p>Runs multiple guest OSes on one physical machine without reinstalling the host. Free. Install from the official downloads page, include the network interfaces, then launch. Interface options: Preferences, Import, Export, New, Add.</p>
+
+<h3>Kali installation</h3>
+<ol>
+  <li>Download the VirtualBox image from kali.org.</li>
+  <li>Unzip; in VirtualBox click New.</li>
+  <li>Name it, choose the destination, skip the ISO, type Linux.</li>
+  <li>Allocate hardware and disk — about one third of your specs.</li>
+  <li>Finish.</li>
+  <li>Settings → General → Advanced → Shared Clipboard and Drag'n'Drop to bidirectional; unselect Floppy.</li>
+  <li>Storage → Controller SATA → add a hard disk → Add → select the downloaded file.</li>
+  <li>Start the VM; login <code>kali</code> / <code>kali</code>.</li>
+</ol>
+</section>
+
+<!-- ============ 09 ============ -->
+<section id="m09">
+<h2>09 · Kali Linux &amp; Tool Categories</h2>
+
+<h3>Kali Linux</h3>
+<p>Formerly BackTrack; open-source Debian-based distribution for advanced penetration testing and security auditing: forensics, reverse engineering, vulnerability management, red teaming.</p>
+<h4>Features</h4>
+<ul>
+  <li>600+ preinstalled pentest tools.</li>
+  <li>Open source and modifiable.</li>
+  <li>Multi-language.</li>
+  <li>Live boot without installation, leaving no trace.</li>
+  <li>Highly customisable.</li>
+  <li>Broad wireless device support.</li>
+  <li>Forensics mode writes nothing to storage.</li>
+</ul>
+<p>Default desktop: File System, Home, Trash. Dragon icon = start menu. A terminal emulator provides the terminal inside the GUI.</p>
+
+<h3>Basic commands</h3>
+<pre><code>ls        list current directory
+pwd       print working directory
+mkdir     create directory
+cd        change directory
+cd ..     go up one level
+rmdir     remove directory
+rm        delete file
+cp        copy
+mv        move / rename
+touch     create empty file
+cat       print file contents
+clear     clear screen</code></pre>
+
+<h3>File permissions</h3>
+<p>Permissions govern access to files and directories.</p>
+<pre><code>ls -l        show permissions
+r--          readable
+rw-          readable + writable
+rwx          readable + writable + executable (programs)
+chmod +r     add read
+chmod -r     remove read</code></pre>
+<p><code>+</code> adds, <code>-</code> removes, applied to r, w or x.</p>
+
+<h3>Tool categories</h3>
+<table>
+  <thead><tr><th>Category</th><th>Tools</th></tr></thead>
+  <tbody>
+    <tr><td>Information gathering</td><td>Nmap, Zenmap, Stealth scan, dmitry, maltego</td></tr>
+    <tr><td>Vulnerability analysis</td><td>Powerfuzzer, Sfuzz, Siparmyknife, Nikto</td></tr>
+    <tr><td>Web application analysis</td><td>Burpsuite, Httrack, Sqlmap, Webscarab, Wpscan, ZAP</td></tr>
+    <tr><td>Database assessment</td><td>Oscanner, Sqlmap, Sqlninja</td></tr>
+    <tr><td>Password attacks</td><td>Hashcat, John, Medusa, ncrack</td></tr>
+    <tr><td>Wireless attacks</td><td>Aircrack-ng, Fern wifi cracker, Kismet</td></tr>
+    <tr><td>Reverse engineering</td><td>Apktools, Ollydbg, Flasm, nasm shell</td></tr>
+    <tr><td>Exploitation</td><td>Metasploit, Searchsploit, Termineter</td></tr>
+    <tr><td>Sniffing &amp; spoofing</td><td>Wireshark, Bettercap/Ettercap, Driftnet</td></tr>
+    <tr><td>Post exploitation</td><td>MSF, Powershell Empire</td></tr>
+    <tr><td>Forensics</td><td>Autopsy, Binwalk, Galleta, Hashdeep</td></tr>
+    <tr><td>Reporting</td><td>Dradis, Faraday IDE, Magictree</td></tr>
+    <tr><td>Social engineering</td><td>Ghost Phisher, msf payload creator, SET</td></tr>
+  </tbody>
+</table>
+<p>Sniffing = secretly capturing unauthorised data on the network. Spoofing = hiding your real identity behind a fake one.</p>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="m10">
+<h2>10 · Reconnaissance, DNS, Google Dorking, Social Engineering</h2>
+
+<h3>Reconnaissance</h3>
+<p>The covert process of gathering information about a target system: scanning and enumeration to discover as much as possible before attack. Essential for locating and stealing confidential information; core to pentesting.</p>
+<table>
+  <thead><tr><th>Active</th><th>Passive</th></tr></thead>
+  <tbody>
+    <tr><td>Direct interaction: automated scanning, manual testing, ping, netcat</td><td>No direct contact; target unaware</td></tr>
+    <tr><td>Noisier, detectable, but faster and more accurate</td><td>OSINT from public sources: IPs, domains, emails, names, hostnames, DNS records</td></tr>
+    <tr><td>Tool: Nmap</td><td>Tools: Wireshark on Wi-Fi traffic, Shodan.io</td></tr>
+  </tbody>
+</table>
+<p>Nmap procedure: open terminal → <code>nmap &lt;url or ip&gt;</code> → read results.</p>
+
+<h3>DNS lookup</h3>
+<p>Converts human-readable domain names to IP addresses; the query journey after typing a URL. Shows publicly available DNS records; works against public resolvers (Google, Cloudflare, Quad9, OpenDNS). Changes to hosting or DNS records appear immediately. Returns A, AAAA, MX and other records.</p>
+<p>Online tools: mxtoolbox.com/DnsLookup.aspx, nslookup.io, digitalocean.com/community/tools/dns.</p>
+
+<h3>Google dorking</h3>
+<p>Using advanced Google operators to surface information regular searches miss — a legal technique that leverages Google's index to find exposed configuration and code.</p>
+<table>
+  <thead><tr><th>Operator</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>filetype:pdf</code></td><td>Only that file type</td></tr>
+    <tr><td><code>inurl:login</code></td><td>Word in the URL</td></tr>
+    <tr><td><code>intext:"password"</code></td><td>Word in page content</td></tr>
+    <tr><td><code>intitle:"index of"</code></td><td>Word in page title; finds open directory listings</td></tr>
+    <tr><td><code>link:example.com</code></td><td>Pages linking to a URL</td></tr>
+    <tr><td><code>site:example.com</code></td><td>Restrict to one site</td></tr>
+  </tbody>
+</table>
+
+<h3>Social engineering</h3>
+<p>Manipulating, influencing or deceiving people to gain unauthorised control of a system, via phone, email, mail or direct contact. Multi-stage: research the target's vulnerabilities → build trust → persuade them to disclose data or grant access. Risky because it exploits human error, which is less predictable than software flaws and harder to detect.</p>
+<h4>Five common digital techniques</h4>
+<table>
+  <thead><tr><th>Technique</th><th>Mechanism</th></tr></thead>
+  <tbody>
+    <tr><td>Baiting</td><td>False promise exploiting greed or curiosity; malware or data theft.</td></tr>
+    <tr><td>Scareware</td><td>Fake infection warnings; push useless or malicious software.</td></tr>
+    <tr><td>Pretexting</td><td>Impersonate a trusted figure (co-worker, police, bank); extract identity data.</td></tr>
+    <tr><td>Phishing</td><td>Email/SMS campaigns using urgency, curiosity or fear.</td></tr>
+    <tr><td>Spear phishing</td><td>Targeted phishing customised with the victim's role, traits and contacts.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="m11">
+<h2>11 · Packet Crafting &amp; Capture Tools</h2>
+
+<h3>Packet crafting</h3>
+<p>Manually creating or manipulating packets to test, analyse or troubleshoot devices, protocols and services; used to find vulnerabilities, pentest and diagnose.</p>
+<ol>
+  <li><strong>Assembly</strong> — build a packet targeting a vulnerability; keep it undetectable.</li>
+  <li><strong>Editing</strong> — modify a captured packet to extract more information.</li>
+  <li><strong>Replay</strong> — send it at the target and collect data.</li>
+  <li><strong>Decoding</strong> — analyse what came back on the target network.</li>
+</ol>
+
+<h3>hping3</h3>
+<p>Command-line TCP/IP packet crafter for scanning, fingerprinting and security testing. Customises any packet, bypasses firewall rules, performs port scans, exploits TCP/IP stack flaws. Preinstalled in Kali.</p>
+<pre><code>hping3 --help
+hping3 -S -p 80 &lt;target&gt;                 # SYN scan of port 80
+hping3 -S -p 80 &lt;target&gt; --flood        # SYN flood (half-open DDoS)
+hping3 --icmp --flood 127.0.0.1 -a 127.0.0.1   # Smurf (spoofed source)</code></pre>
+<p>SYN flood = half-open attack: many connection requests, DDoS. Smurf: spoofed source sends mass ICMP to a broadcast address.</p>
+
+<h3>Other tools</h3>
+<table>
+  <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>Yersinia</td><td>Layer-2 attack framework; terminal and GUI (<code>yersinia -G</code>); install <code>sudo apt-get install yersinia</code>.</td></tr>
+    <tr><td>Scapy</td><td>Python packet manipulation library; forge/decode/send/capture; ARP ping to find live hosts (<code>pip3 install scapy-python3</code>).</td></tr>
+    <tr><td>Wireshark</td><td>GUI packet analyser: capture, filter, visualise; deep per-packet detail.</td></tr>
+    <tr><td>tcpdump</td><td>CLI capture and filter; writes pcap; <code>apt install tcpdump</code>; <code>sudo tcpdump</code>.</td></tr>
+  </tbody>
+</table>
+<div class="hook"><strong>tcpdump vs Wireshark</strong>tcpdump for quick short-hand captures; Wireshark for complex analysis. Both save pcap.</div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="m12">
+<h2>12 · Network Discovery, Security Auditing &amp; Nmap</h2>
+
+<h3>Network discovery</h3>
+<p>Lets devices connect and communicate on the same network; admins find devices, map the network, build inventories, enforce access policy and control infrastructure.</p>
+<p>It is the first step in mapping and monitoring large dynamic networks, improves visibility of bridges, gateways, modems, APs, routers, switches and hubs, and handles the influx of employee devices. Without it, outages are hard to identify and downtime hard to fix.</p>
+<p>Hybrid virtual/wired/wireless/cloud estates are complex; discovery exposes the connections so bottlenecks can be resolved.</p>
+
+<h3>Network exploration</h3>
+<p>Establishing point-to-point communication channels between PEs across a network of PEs, CEs and buses to generate the network model — the core task of the Network Explorer tool.</p>
+
+<h3>Security auditing</h3>
+<p>A systematic evaluation of an information system's security against established criteria, covering physical configuration and environment, software, information handling and user practice.</p>
+<p>Three diagnostics: audits, vulnerability assessments, penetration testing. An assessment studies the system for weaknesses; a pen test covertly tests whether a specific attack succeeds. Combining two or more is most effective.</p>
+<table>
+  <thead><tr><th>Term</th><th>Nature</th></tr></thead>
+  <tbody>
+    <tr><td>Audit</td><td>Validates adherence to internal policy and external standards; self- or third-party.</td></tr>
+    <tr><td>Test</td><td>Checks a specific system works as it should, e.g. a pen test attacking like a threat actor.</td></tr>
+    <tr><td>Assessment</td><td>Planned comparison of intended vs actual operational state.</td></tr>
+  </tbody>
+</table>
+<h4>Five audit steps</h4>
+<ol>
+  <li>Agree goals with all stakeholders.</li>
+  <li>Define scope — all assets, documentation and data.</li>
+  <li>Conduct the audit and identify threats per asset.</li>
+  <li>Evaluate security and risk.</li>
+  <li>Determine needed controls.</li>
+</ol>
+<h4>Six goals</h4>
+<ul>
+  <li>Find problems, gaps and weaknesses.</li>
+  <li>Set a baseline for future audits.</li>
+  <li>Comply with internal policy.</li>
+  <li>Comply with external regulation.</li>
+  <li>Check training adequacy.</li>
+  <li>Identify unnecessary resources.</li>
+</ul>
+
+<h3>Nmap</h3>
+<p>Network Mapper: a powerful, adaptable network scanner for exploration and security auditing. Discovers hosts and services, detects OSes, finds open ports, gathers device information. Used by admins, security pros and ethical hackers.</p>
+<h4>Use cases</h4>
+<ul>
+  <li>Network discovery across ranges of IPs.</li>
+  <li>Port scanning — open, closed, filtered.</li>
+  <li>Service version detection.</li>
+  <li>OS detection.</li>
+  <li>Scripting via NSE.</li>
+</ul>
+<pre><code>nmap -sP &lt;target&gt;              # ping sweep / host discovery
+nmap -p- &lt;target&gt;              # all ports
+nmap -O -sV &lt;target&gt;           # OS + service version
+nmap -p 80,443,8080 &lt;target&gt;   # specific ports
+nmap -sS &lt;target&gt;              # TCP SYN (stealth) scan
+nmap -sU &lt;target&gt;              # UDP scan</code></pre>
+<p>Full command list: tutorialspoint.com/nmap-cheat-sheet</p>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="m13">
+<h2>13 · Ports, IPSec, IKE Scan &amp; Netcat</h2>
+
+<h3>Ports</h3>
+<p>A port is a virtual connection endpoint, software-based and OS-managed, tied to a specific process or service. Ports are 16-bit unsigned integers, 0–65535, classified as well-known, registered, dynamic and private. Same-host services use different ports to communicate separately.</p>
+<table>
+  <thead><tr><th>Port</th><th>Protocol / use</th></tr></thead>
+  <tbody>
+    <tr><td>20, 21</td><td>FTP — file transfer</td></tr>
+    <tr><td>22</td><td>SSH — secure tunnelling</td></tr>
+    <tr><td>25</td><td>SMTP — email</td></tr>
+    <tr><td>53</td><td>DNS — name to IP</td></tr>
+    <tr><td>80</td><td>HTTP — web</td></tr>
+    <tr><td>123</td><td>NTP — clock sync</td></tr>
+    <tr><td>179</td><td>BGP — routing between autonomous systems</td></tr>
+    <tr><td>443</td><td>HTTPS — encrypted web</td></tr>
+    <tr><td>500</td><td>ISAKMP — IPsec key management</td></tr>
+    <tr><td>3389</td><td>RDP — remote desktop</td></tr>
+  </tbody>
+</table>
+
+<h3>IPSec</h3>
+<p>A group of protocols for encrypted connections such as VPNs over shared networks. IP packets are manipulable in transit, so an IPsec tunnel encrypts them for secure delivery.</p>
+<p>IPsec provides authentication and confidentiality, each needing its own extension header:</p>
+<ul>
+  <li><strong>AH</strong> — Authentication Header: integrity, authentication, anti-replay; a cryptographic checksum placed between the IP header and the payload without altering them.</li>
+  <li><strong>ESP</strong> — Encapsulating Security Payload: confidentiality; encrypts the payload and adds a new header, typically inside AH; encrypts then authenticates.</li>
+</ul>
+
+<h3>IKE scan</h3>
+<p>Identifies, classifies and tests IPsec VPN servers by sending a crafted IKE packet to each host; most IKE hosts respond, confirming existence. Fingerprints implementations by comparing retransmission backoff patterns with known patterns.</p>
+<pre><code>apt pkg install git
+git clone https://github.com/royhills/ike-scan.git
+cd ike-scan
+autoreconf --install
+./configure
+make
+make check
+sudo ike-scan &lt;ip address&gt;</code></pre>
+
+<h3>Netcat / Ncat</h3>
+<p>Netcat is a versatile networking, security and monitoring tool — <em>cat</em> over the network, the "Swiss army knife" of networking. Ncat is its updated version.</p>
+<pre><code>sudo apt-get install netcat
+nc -h
+nc &lt;sitename or ip&gt; &lt;port&gt;</code></pre>
+<table>
+  <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>-l</td><td>Listen mode</td></tr>
+    <tr><td>-p</td><td>Specify port</td></tr>
+    <tr><td>-v</td><td>Verbose</td></tr>
+    <tr><td>-z</td><td>Scan open ports</td></tr>
+    <tr><td>-q</td><td>Delay before closing</td></tr>
+  </tbody>
+</table>
+<p>Example: <code>nc -l 192.168.100.108 8080</code> listens on that address and port.</p>
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="m14">
+<h2>14 · Password Attacks &amp; Nessus</h2>
+
+<h3>Dictionary attack</h3>
+<p>A brute-force variant that tries a list of common words, phrases and known passwords — often with number substitutions. It tries only high-probability candidates, so it is faster than full brute force.</p>
+<table>
+  <thead><tr><th>Brute force</th><th>Dictionary</th></tr></thead>
+  <tbody>
+    <tr><td>Every character permutation</td><td>Only known/common passwords</td></tr>
+    <tr><td>Exhaustive, slow</td><td>Selective, faster</td></tr>
+  </tbody>
+</table>
+
+<h3>John the Ripper</h3>
+<p>Advanced offline cracker (jumbo build) supporting many hash and cipher types across OSes, CPUs and GPUs. Preinstalled in Kali.</p>
+<pre><code>john
+john --help</code></pre>
+<table>
+  <thead><tr><th>Mode</th><th>Behaviour</th></tr></thead>
+  <tbody>
+    <tr><td>Single crack</td><td>Derives candidates from the username</td></tr>
+    <tr><td>Wordlist</td><td>Tries a supplied wordlist file</td></tr>
+    <tr><td>Increment</td><td>Every alphanumeric combination; slow</td></tr>
+  </tbody>
+</table>
+<h4>Wordlist exercise</h4>
+<ol>
+  <li>Create <code>pass.txt</code> on the Desktop.</li>
+  <li>Zip it with password <code>qwerty</code>.</li>
+  <li><code>sudo su</code> (password <code>kali</code>), <code>cd Desktop</code>.</li>
+  <li><code>zip2john xxx.zip xxx.txt</code></li>
+  <li><code>john filename.txt</code> — the password is printed.</li>
+</ol>
+
+<h3>Nessus</h3>
+<p>Tenable platform that scans devices, apps, OSes, cloud services and network resources for vulnerabilities.</p>
+<p>It finds software flaws, missing patches, malware, DoS weaknesses, default passwords and misconfigurations, then alerts IT for investigation. Its strength is a vast plugin database, compiled automatically for speed, customisable for organisation-specific checks.</p>
+<h4>Install</h4>
+<ol>
+  <li>Download the installer from tenable.com/downloads/nessus.</li>
+  <li>Install normally; a browser config opens.</li>
+  <li>Connect via SSL and choose <strong>Nessus Essentials</strong> (the only free tier).</li>
+  <li>Enter name and email, then the verification code.</li>
+  <li>Set username and password.</li>
+  <li>Wait for plugins to compile.</li>
+</ol>
+<h4>Scan</h4>
+<p>Start a new scan → choose the type → fill in target details → save → Launch → read the report. Explore the extension and its features.</p>
+</section>
+
+<!-- ============ 15 ============ -->
+<section id="m15">
+<h2>15 · Buffer Overflow &amp; Metasploit</h2>
+
+<h3>Buffers</h3>
+<p>Temporary memory areas holding data during transfer between locations. A buffer overflow (overrun) happens when data exceeds the buffer's capacity, so the program overwrites neighbouring memory.</p>
+
+<h3>Impact</h3>
+<p>Any software can be affected, usually through malformed input or insufficient allocation. When executable code is overwritten the program behaves unpredictably, returns wrong results, hits memory access errors or crashes.</p>
+
+<h3>Attack mechanics</h3>
+<p>Attackers manipulate memory to divert the execution path, compromising files or leaking data; they may inject code carrying new instructions to reach systems illicitly. Knowing the memory layout, they send oversized input to overwrite executable regions and substitute their own instructions — for example tampering with a pointer so it points at an exploit payload, gaining control.</p>
+
+<h3>Stack-based overflow</h3>
+<p>The stack is subroutine memory; it holds the return address pushed at function call. Overflow lets an attacker overwrite the return address and execute arbitrary code.</p>
+
+<h3>Heap-based overflow</h3>
+<p>The heap is allocated memory for task execution in RAM, buffering transfer between devices or between an application and a device to equalise speeds. Attackers exploit allocation weaknesses by sending data that deliberately overflows the buffer.</p>
+
+<h3>Metasploit</h3>
+<p>The leading open-source exploitation framework: a pentest system and a platform for building tools and exploits, usable by attackers and defenders. It bundles tools, libraries, interfaces and modules to configure an exploit, pair it with a payload, choose a target and fire.</p>
+<h4>Workflow</h4>
+<ol>
+  <li>Information gathering; integrates with Nmap, SNMP scanning, Windows patch enumeration and Nessus.</li>
+  <li>Choose an exploit and payload for the weakness found.</li>
+  <li>Payload runs on success, giving a shell.</li>
+  <li>Post-exploitation: privilege escalation, packet sniffing, pass-the-hash, keyloggers, screen capture, pivoting.</li>
+  <li>Establish a persistent backdoor for reboots.</li>
+</ol>
+<p>Modular and extensible, so highly customisable.</p>
+<h4>Commands</h4>
+<pre><code>msfconsole          # start Metasploit
+ifconfig            # note the system IP in another terminal
+help                # list commands</code></pre>
+<p>Full list: comparitech.com/net-admin/metasploit-cheat-sheet</p>
+</section>
+
+<!-- ============ CHEAT ============ -->
+<section id="cheat">
+<h2>Rapid Recall Cheat Sheet</h2>
+<div class="note"><strong>Use in the last hour before the assessment</strong>Read only this page. Everything here is a compressed hook, not a substitute for the sections above.</div>
+
+<h3>Ports</h3>
+<p>21 FTP · 22 SSH · 25 SMTP · 53 DNS · 80 HTTP · 123 NTP · 179 BGP · 443 HTTPS · 500 ISAKMP · 3389 RDP</p>
+
+<h3>Numbers</h3>
+<table>
+  <tbody>
+    <tr><td>IPv4 bits / addresses</td><td>32 / ~4.3 billion</td></tr>
+    <tr><td>IPv6 bits / addresses</td><td>128 / 3.4 × 10<sup>38</sup></td></tr>
+    <tr><td>Port range</td><td>0–65535 (16-bit)</td></tr>
+    <tr><td>Standard Ethernet MTU</td><td>1500 bytes</td></tr>
+    <tr><td>802.1Q tag / VLAN IDs</td><td>4 bytes / 1–4094</td></tr>
+    <tr><td>NTLM challenge</td><td>16 bytes</td></tr>
+    <tr><td>Kerberos ticket life</td><td>~8 hours</td></tr>
+    <tr><td>CVSS range</td><td>0–10</td></tr>
+    <tr><td>RIP max hop</td><td>15 (16 = unreachable)</td></tr>
+    <tr><td>IPv6 LAN prefix</td><td>/64</td></tr>
+  </tbody>
+</table>
+
+<h3>One-line definitions</h3>
+<ul>
+  <li><strong>Vulnerability</strong> — exploitable weakness. <strong>Threat</strong> — what exploits it. <strong>Risk</strong> — likelihood × impact.</li>
+  <li><strong>IDS</strong> detects; <strong>IPS</strong> detects and blocks.</li>
+  <li><strong>NAT</strong> conserves public addresses and hides internals.</li>
+  <li><strong>VLAN</strong> logically segments one switch.</li>
+  <li><strong>Supernetting</strong> aggregates routes; <strong>subnetting</strong> divides them.</li>
+  <li><strong>Buffer overflow</strong> writes past a buffer into adjacent memory.</li>
+  <li><strong>Dictionary attack</strong> tries common passwords; brute force tries everything.</li>
+  <li><strong>SID</strong> uniquely identifies a Windows object.</li>
+  <li><strong>AH</strong> authenticates; <strong>ESP</strong> encrypts.</li>
+</ul>
+
+<h3>Command recall</h3>
+<pre><code>nmap -sS &lt;t&gt;      SYN scan
+nmap -sU &lt;t&gt;      UDP scan
+nmap -O -sV &lt;t&gt;   OS + version
+nc -lvp 4444      listen
+hping3 -S -p 80 &lt;t&gt; --flood
+john --wordlist=rockyou.txt hash.txt
+msfconsole
+wmic useraccount get name,sid
+sudo tcpdump</code></pre>
+
+<h3>Comparison traps</h3>
+<ul>
+  <li>TCP = reliable/ordered; UDP = fast/unreliable.</li>
+  <li>802.1Q = standard; ISL = Cisco, obsolete.</li>
+  <li>Kerberos = tickets/encryption; NTLM = challenge/hashing, outdated.</li>
+  <li>Static routing = manual/small; dynamic = automatic/large.</li>
+  <li>Wireshark = deep analysis; tcpdump = fast CLI capture.</li>
+  <li>Audit = policy adherence; test = does it work; assessment = intended vs actual.</li>
+</ul>
+</section>
+
+<!-- ============ VIVA ============ -->
+<section id="viva">
+<h2>Teacher Question Bank</h2>
+<p>Answer out loud before opening each one. The first sentence is the answer; the rest is the explanation if pushed.</p>
+
+<details><summary>Define cyber security.</summary>
+<p>Protecting networks, devices and data from unauthorised access, deletion and modification while preserving confidentiality, integrity and availability.</p></details>
+
+<details><summary>What is the CIA triad?</summary>
+<p>Confidentiality, Integrity, Availability — the three foundational goals of security design. Confidentiality keeps data private, integrity keeps it accurate and untampered, availability keeps it reachable.</p></details>
+
+<details><summary>Difference between vulnerability, threat and risk?</summary>
+<p>A vulnerability is a flaw; a threat is what can exploit it; risk is the likelihood and impact of that happening.</p></details>
+
+<details><summary>What is CVSS and what does a 9.8 mean?</summary>
+<p>An open 0–10 severity scoring standard. 9.8 is critical — trivial to exploit with severe impact, so patch first.</p></details>
+
+<details><summary>Name the five phases of ethical hacking.</summary>
+<p>Reconnaissance, scanning, gaining access, maintaining access, covering tracks.</p></details>
+
+<details><summary>White hat vs black hat vs grey hat?</summary>
+<p>White hacks with permission to fix; black hacks illegally for gain; grey hacks without permission but without malice and usually reports.</p></details>
+
+<details><summary>Difference between active and passive reconnaissance?</summary>
+<p>Active interacts with the target directly (Nmap, ping) — noisier but accurate. Passive never touches it (OSINT, Shodan, Wireshark on captured traffic) — stealthy but indirect.</p></details>
+
+<details><summary>What are the two core components that make the Internet work?</summary>
+<p>Packets and protocols. Data is chunked into packets and routed by agreed protocol rules.</p></details>
+
+<details><summary>Explain the TCP/IP model layers.</summary>
+<p>Application, transport, internet, network access. Application is user interaction, transport handles delivery and ports, internet handles addressing and routing, link handles physical transmission.</p></details>
+
+<details><summary>Name the OSI layers in order.</summary>
+<p>Physical, data link, network, transport, session, presentation, application.</p></details>
+
+<details><summary>TCP vs UDP — when do you use each?</summary>
+<p>TCP for anything that must arrive complete and in order (web, email, file transfer). UDP for latency-sensitive traffic that tolerates loss (streaming, DNS, gaming).</p></details>
+
+<details><summary>What is SCTP and why its 4-way handshake?</summary>
+<p>A reliable, message-oriented transport with multi-homing and multi-streaming. The cookie-based 4-way handshake resists SYN floods.</p></details>
+
+<details><summary>What is ICMP used for?</summary>
+<p>Error reporting and diagnostics at Layer 3 — echo request/reply, destination unreachable, time exceeded, redirect.</p></details>
+
+<details><summary>Difference between ping and traceroute?</summary>
+<p>Ping tells you whether a destination is reachable; traceroute shows each hop so you can locate where it fails.</p></details>
+
+<details><summary>What is an ICMP redirect and its risk?</summary>
+<p>A router telling a host a better gateway exists on the same subnet. Forged redirects enable man-in-the-middle.</p></details>
+
+<details><summary>What is fragmentation and where does reassembly happen?</summary>
+<p>Splitting a packet larger than the MTU into fragments. Reassembly happens only at the destination, using the identification field.</p></details>
+
+<details><summary>Why are private IP ranges used?</summary>
+<p>To conserve public IPv4, add implicit security through invisibility, and allow internal renumbering. They need NAT for Internet access.</p></details>
+
+<details><summary>Name the RFC 1918 ranges.</summary>
+<p>10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.</p></details>
+
+<details><summary>Why is every IPv6 LAN a /64?</summary>
+<p>SLAAC and neighbour discovery require it; the last 64 bits are reserved for the interface ID.</p></details>
+
+<details><summary>What is supernetting and its two conditions?</summary>
+<p>Aggregating contiguous networks into one route. The blocks must be contiguous and the start must align to the new prefix boundary.</p></details>
+
+<details><summary>Static vs dynamic routing?</summary>
+<p>Static is manual, simple and secure but does not scale or fail over. Dynamic exchanges routes automatically, scales and fails over, but costs CPU and complexity.</p></details>
+
+<details><summary>What is administrative distance?</summary>
+<p>A trust ranking of route sources; lower wins. Connected 0, static 1, OSPF 110, RIP 120.</p></details>
+
+<details><summary>Distance vector vs link state?</summary>
+<p>Distance vector knows only direction and distance from neighbours (RIP, EIGRP). Link state floods topology data and runs SPF on a full map (OSPF, IS-IS).</p></details>
+
+<details><summary>Why use VLANs?</summary>
+<p>Security isolation, smaller broadcast domains, location-independent management, and cabling cost savings.</p></details>
+
+<details><summary>Access port vs trunk port?</summary>
+<p>Access serves one VLAN to end devices and strips tags. Trunk carries many VLANs between infrastructure devices with 802.1Q tags.</p></details>
+
+<details><summary>What is the native VLAN and its risk?</summary>
+<p>The one VLAN sent untagged on a trunk. A mismatch leaks traffic between VLANs and breaks STP, so use a dedicated unused ID.</p></details>
+
+<details><summary>How does inter-VLAN routing work?</summary>
+<p>Via a Layer 3 device — router sub-interfaces (router-on-a-stick) or a Layer 3 switch SVI with routing enabled.</p></details>
+
+<details><summary>VTP modes?</summary>
+<p>Server (create/modify/delete), client (receive only), transparent (forward but keep a local database).</p></details>
+
+<details><summary>What does NAT do?</summary>
+<p>Translates private internal addresses to a public address so many hosts share one IP, conserving addresses and hiding the internal network.</p></details>
+
+<details><summary>SSL vs TLS?</summary>
+<p>SSL is the obsolete predecessor (2.0/3.0 broken); TLS is the current standard — configure 1.2 or 1.3 only.</p></details>
+
+<details><summary>Seven router hardening steps?</summary>
+<p>Change defaults, WPA3, update firmware, disable remote management, guest network, enable firewall, disable WPS.</p></details>
+
+<details><summary>What is MAC filtering and its weakness?</summary>
+<p>Allow/deny by MAC address. MACs can be spoofed, so it is only a speed bump.</p></details>
+
+<details><summary>Host-based vs network firewall?</summary>
+<p>Host-based sits on each node and protects that host from inside threats. Network-based filters all traffic at the perimeter.</p></details>
+
+<details><summary>IDS vs IPS?</summary>
+<p>IDS detects and alerts. IPS detects and acts — blocks or drops.</p></details>
+
+<details><summary>Signature vs anomaly detection?</summary>
+<p>Signatures match known attacks but miss new ones. Anomaly detection flags deviations from normal behaviour and can catch novel threats.</p></details>
+
+<details><summary>Three steps of packet analysis?</summary>
+<p>Collect, convert, analyse.</p></details>
+
+<details><summary>Windows user mode vs kernel mode?</summary>
+<p>User mode runs applications with isolation; kernel mode runs the OS core with unrestricted hardware access.</p></details>
+
+<details><summary>Where is the SAM file and what is in it?</summary>
+<p>C:\Windows\System32\config — usernames and password hashes.</p></details>
+
+<details><summary>LM vs NTLM hash?</summary>
+<p>LM is old, case-insensitive, 14-char max, split into two 7-char halves. NTLM is current: UTF-16-LE then MD4.</p></details>
+
+<details><summary>Process vs thread?</summary>
+<p>A process is a running program with isolated memory; a thread is a sequential flow inside it that shares memory and terminates faster.</p></details>
+
+<details><summary>What is the registry?</summary>
+<p>A hierarchical configuration database for users, applications and hardware; accessed with regedit.</p></details>
+
+<details><summary>What is Active Directory and LDAP?</summary>
+<p>AD is a directory database and service set for authentication and resource access control. LDAP is the protocol for querying and maintaining directory data.</p></details>
+
+<details><summary>Five cloud characteristics?</summary>
+<p>On-demand self-service, broad network access, resource pooling, rapid elasticity, measured service.</p></details>
+
+<details><summary>Four pillars of cloud security?</summary>
+<p>Visibility and compliance, compute-based security, network protections, identity and access management.</p></details>
+
+<details><summary>NTLM vs Kerberos?</summary>
+<p>NTLM uses a three-way challenge with password hashing; Kerberos uses a KDC and encrypted tickets. Kerberos is modern; NTLM is outdated.</p></details>
+
+<details><summary>What is a SID and a RID?</summary>
+<p>A SID uniquely identifies a Windows object even after renaming. A RID is the relative identifier appended to the domain SID.</p></details>
+
+<details><summary>Unix vs Linux?</summary>
+<p>Unix is the 1970s Bell Labs multiuser OS; Linux is Torvalds' 1991 free, open-source, Unix-like kernel plus distributions.</p></details>
+
+<details><summary>Purpose of the Linux shell?</summary>
+<p>It is the user interface that interprets commands and forwards requests to the kernel.</p></details>
+
+<details><summary>What do r, w and x mean?</summary>
+<p>Read, write and execute permission; changed with chmod using + and -.</p></details>
+
+<details><summary>What is Kali Linux?</summary>
+<p>A Debian-based open-source distribution for penetration testing, forensics, reverse engineering and red teaming, with 600+ preinstalled tools.</p></details>
+
+<details><summary>Sniffing vs spoofing?</summary>
+<p>Sniffing secretly captures network data. Spoofing fakes an identity.</p></details>
+
+<details><summary>What is Google dorking?</summary>
+<p>Using advanced search operators (site:, filetype:, intitle:) to surface exposed information Google has indexed.</p></details>
+
+<details><summary>Name five social engineering techniques.</summary>
+<p>Baiting, scareware, pretexting, phishing, spear phishing.</p></details>
+
+<details><summary>Four stages of packet crafting?</summary>
+<p>Assembly, editing, replay, decoding.</p></details>
+
+<details><summary>What is a SYN flood?</summary>
+<p>A half-open DDoS of many connection requests that exhaust the target's connection table — <code>hping3 -S -p 80 &lt;target&gt; --flood</code>.</p></details>
+
+<details><summary>What is a Smurf attack?</summary>
+<p>Mass ICMP sent with a spoofed victim source to a broadcast address, so replies flood the victim.</p></details>
+
+<details><summary>Yersinia vs Scapy?</summary>
+<p>Yersinia attacks Layer 2 protocols; Scapy is a Python library for forging, sending and capturing packets.</p></details>
+
+<details><summary>tcpdump vs Wireshark?</summary>
+<p>tcpdump is fast CLI capture; Wireshark is deep graphical analysis. Use tcpdump for quick grabs, Wireshark for complex work.</p></details>
+
+<details><summary>Why is network discovery important?</summary>
+<p>It is the first step in mapping and monitoring — it exposes devices and relationships so outages and bottlenecks can be found and fixed.</p></details>
+
+<details><summary>Audit vs test vs assessment?</summary>
+<p>An audit checks policy and standard adherence, a test checks a system works, an assessment compares intended to actual state.</p></details>
+
+<details><summary>Five audit steps?</summary>
+<p>Agree goals, define scope, conduct and identify threats, evaluate risk, determine controls.</p></details>
+
+<details><summary>What does Nmap's -sS do?</summary>
+<p>A TCP SYN (stealth) scan — sends SYN and never completes the handshake, so it is quieter than a full connect scan.</p></details>
+
+<details><summary>What is IPSec AH vs ESP?</summary>
+<p>AH provides integrity, authentication and anti-replay; ESP provides confidentiality by encryption.</p></details>
+
+<details><summary>What does ike-scan do?</summary>
+<p>Discovers and fingerprints IPsec VPN servers by their IKE responses and retransmission backoff patterns.</p></details>
+
+<details><summary>What is netcat used for?</summary>
+<p>Reading and writing across network connections — port scanning, banner grabbing, file transfer, shells, listening.</p></details>
+
+<details><summary>Brute force vs dictionary attack?</summary>
+<p>Brute force tries every character combination; a dictionary tries known common passwords, so it is far faster.</p></details>
+
+<details><summary>Three John the Ripper modes?</summary>
+<p>Single crack (from the username), wordlist, increment.</p></details>
+
+<details><summary>What does zip2john do?</summary>
+<p>Extracts a crackable hash from a password-protected zip so John can attack it.</p></details>
+
+<details><summary>What is Nessus and what is Nessus Essentials?</summary>
+<p>A Tenable vulnerability scanner. Essentials is its only free tier.</p></details>
+
+<details><summary>What is a buffer overflow?</summary>
+<p>Writing more data than a buffer holds, overwriting adjacent memory.</p></details>
+
+<details><summary>Stack vs heap overflow?</summary>
+<p>A stack overflow overwrites the return address to hijack execution; a heap overflow corrupts dynamically allocated memory and its structures.</p></details>
+
+<details><summary>What is Metasploit?</summary>
+<p>The leading open-source exploitation framework — exploits, payloads, modules and post-exploitation tools.</p></details>
+
+<details><summary>What does a payload do in Metasploit?</summary>
+<p>It is the code executed on the target after a successful exploit, typically returning a shell.</p></details>
+</section>
+
+<footer>
+  Study guide compiled from modules 01–15. Read the section, then the hook, then answer the question bank aloud.
+</footer>
+
+</div>
+<a class="top" href="#">Top</a>
+</body>
+</html>
